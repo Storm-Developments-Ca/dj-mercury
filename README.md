@@ -1,3 +1,5 @@
+<img src="icon.svg" alt="" width="96" align="right">
+
 # dj-mercury
 
 [![CI](https://git.stormdevelopments.ca/official-public/dj-mercury/actions/workflows/test.yml/badge.svg)](https://git.stormdevelopments.ca/official-public/dj-mercury/actions)
