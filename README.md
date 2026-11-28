@@ -142,7 +142,9 @@ same report.
 
 ## Development
 
-`make gates` runs what CI runs: formatting, lint, strict types and the tests.
+`make gates` runs formatting, lint, strict types and the tests on SQLite. CI also
+runs the tests on PostgreSQL; `make test-postgres` does the same against a
+server you point it at.
 The words Mercury uses are defined in `CONTEXT.md`.
 
 ## License

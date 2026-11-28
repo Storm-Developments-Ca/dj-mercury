@@ -26,7 +26,7 @@ classifiers = [
 Repository = "https://git.stormdevelopments.ca/official-public/dj-mercury"
 
 [project.optional-dependencies]
-dev = ["ruff==0.17.6", "mypy>=1.13,<3.0"]
+dev = ["ruff==0.17.6", "mypy>=1.13,<3.0", "psycopg[binary]>=3.2"]
 
 [tool.setuptools.packages.find]
 include = ["dj_mercury*"]

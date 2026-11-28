@@ -2,7 +2,7 @@
 # whatever `python` is (CI installs into the image's own).
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
 
-.PHONY: gates format lint types test
+.PHONY: gates format lint types test test-postgres
 
 # What CI runs, one target per step, in the order they red.
 gates: format lint types test
@@ -18,3 +18,6 @@ types: ## mypy, strict
 
 test: ## Mercury's own tests, on in-memory SQLite
 	$(PY) -m django test --settings tests.settings
+
+test-postgres: ## The same tests on PostgreSQL: set MERCURY_PG_HOST, _PORT, _USER, _PASSWORD
+	$(PY) -m django test --settings tests.settings_postgres --noinput
