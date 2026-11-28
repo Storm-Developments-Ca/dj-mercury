@@ -4,8 +4,8 @@
 
 [![CI](https://git.stormdevelopments.ca/official-public/dj-mercury/actions/workflows/test.yml/badge.svg)](https://git.stormdevelopments.ca/official-public/dj-mercury/actions)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://git.stormdevelopments.ca/official-public/dj-mercury/src/branch/main/LICENSE)
-![70 tests](https://img.shields.io/badge/tests-70-blue.svg)
-![9 source files](https://img.shields.io/badge/source_files-9-blue.svg)
+![76 tests](https://img.shields.io/badge/tests-76-blue.svg)
+![11 source files](https://img.shields.io/badge/source_files-11-blue.svg)
 ![1 dependency](https://img.shields.io/badge/dependencies-1-blue.svg)
 
 Mercury counts what a Django test costs in trips to the database, and fails the
@@ -45,7 +45,7 @@ pip install dj-mercury
 
 Python 3.12 or newer, Django 5.2 or newer. Django is the only dependency.
 `performance_monitor()` needs no setup. Add `"dj_mercury"` to `INSTALLED_APPS`
-only if you want the `mercury` command.
+only if you want the `mercury` command or a hunt.
 
 ## What fails with no limit written
 
@@ -125,6 +125,26 @@ status 5 and runs nothing.
 
 Outside the command, set `report_file` in settings and any test run writes the
 same report.
+
+## Hunt through the tests you already have
+
+```text
+python manage.py mercury --hunt
+python manage.py mercury --hunt orders --output hunt.md
+```
+
+A project that has never counted its queries does not know where to start. A
+hunt runs every test, not only the performance tests, and watches each page a
+test loads through Django's test client. It fails nothing. When the run ends it
+writes `mercury-hunt.md`: every repeated query and exact duplicate those pages
+made, worst first, each with the line that sent it and the page it was worst on.
+
+Test data is small, so a hunt notes a query sent twice from one line, where a
+monitored block waits for three. Expect some findings that are not loops.
+
+Fix the worst, then wrap that page's test in `performance_monitor` so it stays
+fixed. A hunt works under `--parallel`. It sees pages loaded with `self.client`,
+not code a test calls directly, and not the async client.
 
 ## What it does not do
 

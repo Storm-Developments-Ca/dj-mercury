@@ -64,6 +64,10 @@ _Avoid_: mercury test, benchmark
 What Mercury found in each monitored block: plain text in the terminal, and one Markdown file for the whole run when the project asks for one.
 _Avoid_: export, summary, output
 
+**Hunt**:
+One run of every test with each page load watched and nothing failed, ending in a list of the repeated queries and exact duplicates found, worst first.
+_Avoid_: scan, audit, profile, watch mode
+
 ## Relationships
 
 - A **performance test** holds one or more **monitored blocks**.

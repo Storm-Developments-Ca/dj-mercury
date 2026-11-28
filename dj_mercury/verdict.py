@@ -68,15 +68,16 @@ def failures(
             f"The same query with the same values ran {d.count} times, from {d.where}." for d in duplicates
         ]
     if options.queries is not None and len(trips) > options.queries:
-        found.append(f"{_count(len(trips), 'round trip')}, over the limit of {options.queries}.")
+        found.append(f"{count(len(trips), 'round trip')}, over the limit of {options.queries}.")
     most = max((trip.rows for trip in trips), default=0)
     if options.rows is not None and most > options.rows:
-        found.append(f"One query returned {_count(most, 'row')}, over the limit of {options.rows}.")
+        found.append(f"One query returned {count(most, 'row')}, over the limit of {options.rows}.")
     limit = options.round_trip_cost_ms
     if limit is not None and cost_ms is not None and cost_ms > limit:
         found.append(f"Round-trip cost of {cost_ms:g} ms, over the limit of {limit:g} ms.")
     return found
 
 
-def _count(n: int, noun: str) -> str:
+def count(n: int, noun: str) -> str:
+    """`1 row`, `2 rows`."""
     return f"{n} {noun}" if n == 1 else f"{n} {noun}s"

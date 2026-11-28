@@ -93,7 +93,7 @@ class RunReportTests(SimpleTestCase):
 
     def test_no_file_is_written_unless_settings_name_one(self):
         run = django("test", MERCURY_REPORT="")
-        self.assertIn("Ran 5 tests", run.stderr)
+        self.assertIn("Ran 8 tests", run.stderr)
         self.assertEqual(list(self.folder.iterdir()), [])
         self.assertEqual([path.name for path in PROJECT.glob("*.md")], [])
 
@@ -119,3 +119,74 @@ class RunReportTests(SimpleTestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertFalse(self.report.exists())
         self.assertIn("Mercury: no report file is written under --parallel.", run.stderr)
+
+
+class HuntTests(SimpleTestCase):
+    """`mercury --hunt` on the fixture project, whose `/items/` page queries in a loop."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.report = Path(folder.name) / "hunt.md"
+        self.loop = self.line("# the loop")
+
+    def line(self, mark: str) -> int:
+        views = (PROJECT / "shop" / "views.py").read_text().splitlines()
+        return next(n for n, line in enumerate(views, 1) if mark in line)
+
+    def assert_the_loop_was_found(self, run: subprocess.CompletedProcess[str]) -> None:
+        self.assertIn(f"Mercury hunt: 3 findings, in {self.report}", run.stdout)
+        text = self.report.read_text()
+        self.assertIn("3 findings in the pages the tests loaded.", text)
+        # Five rows on the second load: the worst count, and both loads are counted.
+        self.assertIn(f"## repeated query, 5 times from `shop/views.py:{self.loop}`", text)
+        self.assertIn("- seen on 2 page loads, worst on `GET /items/`", text)
+        self.assertIn('WHERE "shop_item"."name" = ?', text)
+        once, again = (f"shop/views.py:{self.line(mark)}" for mark in ("# asked once", "# and again"))
+        duplicate = f"## exact duplicate, 2 times from `{once}, {again}`"
+        self.assertIn(f"{duplicate}\n\n- seen on 1 page load, worst on `GET /about/`", text)
+        self.assertLess(text.index("## repeated query"), text.index(duplicate), "worst first")
+        # A hunt notes a loop over two rows: test data is small.
+        self.assertIn(f"## repeated query, 2 times from `shop/views.py:{self.line('# two rows')}`", text)
+        self.assertEqual(list(self.report.parent.iterdir()), [self.report])
+
+    def test_it_runs_every_test_fails_none_and_reports_the_loop(self):
+        run = django("mercury", "--hunt", "--output", str(self.report))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("Ran 8 tests", run.stderr)
+        self.assert_the_loop_was_found(run)
+
+    def test_worker_processes_report_too_forked_or_started_fresh(self):
+        for spawn in ("", "1"):
+            with self.subTest(spawn=spawn):
+                run = django(
+                    "mercury", "--hunt", "--parallel", "2", "--output", str(self.report), FIXTURE_SPAWN=spawn
+                )
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assert_the_loop_was_found(run)
+
+    def test_notes_left_by_a_run_that_died_are_not_counted(self):
+        Path(f"{self.report}.notes").write_text(
+            '{"kind": "repeated query", "where": "old.py:1", "shape": "S", "count": 99, "page": "GET /"}\n'
+        )
+        run = django("mercury", "--hunt", "--output", str(self.report))
+        self.assertNotIn("old.py", self.report.read_text())
+        self.assert_the_loop_was_found(run)
+
+    def test_a_failing_test_still_gets_its_report(self):
+        run = django("mercury", "--hunt", "--output", str(self.report), FIXTURE_FAIL="1")
+        self.assertEqual(run.returncode, 1)
+        self.assert_the_loop_was_found(run)
+
+    def test_labels_narrow_a_hunt_and_a_quiet_one_says_so(self):
+        run = django("mercury", "--hunt", "shop.tests.test_plain", "--output", str(self.report))
+        self.assertIn("Ran 1 test", run.stderr)
+        self.assertIn("Mercury hunt: 0 findings", run.stdout)
+        self.assertIn("0 findings in the pages", self.report.read_text())
+
+    def test_without_output_the_report_is_mercury_hunt_md(self):
+        default = PROJECT / "mercury-hunt.md"
+        self.addCleanup(default.unlink, missing_ok=True)
+        run = django("mercury", "--hunt", "shop.tests.test_pages")
+        self.assertIn("Mercury hunt: 3 findings, in mercury-hunt.md", run.stdout)
+        self.assertTrue(default.exists())
