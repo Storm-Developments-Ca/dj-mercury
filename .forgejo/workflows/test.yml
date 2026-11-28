@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Every step runs one Makefile target, so CI and `make gates` share one definition.
+jobs:
+  gates:
+    runs-on: docker
+    container:
+      image: python:3.12-bookworm
+
+    steps:
+      - name: Checkout code
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git clone --depth 1 --branch "$BRANCH" "https://any:${GITHUB_TOKEN}@git.stormdevelopments.ca/${GITHUB_REPOSITORY}.git" .
+
+      - name: Install the package and its dev tools
+        run: pip install -e ".[dev]"
+
+      - name: Formatting (read-only)
+        run: make format
+
+      - name: Lint
+        run: make lint
+
+      - name: Types
+        run: make types
+
+      - name: Tests
+        run: make test
