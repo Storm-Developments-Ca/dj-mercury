@@ -112,7 +112,10 @@ class MonitorTests(TestCase):
         self.assertEqual(
             [site.line for site in duplicate.sites], [line_of("first duplicate"), line_of("second duplicate")]
         )
-        self.assertEqual(result.failures, ["The same query with the same values ran 2 times."])
+        first, second = duplicate.sites
+        self.assertEqual(
+            result.failures, [f"The same query with the same values ran 2 times, from {first}, {second}."]
+        )
         self.assertIn("exact duplicate  2 times from", str(raised.exception))
         with performance_monitor(duplicates=False) as result:
             Customer.objects.filter(name="zebra-secret").count()
@@ -154,6 +157,9 @@ class MonitorTests(TestCase):
         with self.assertRaises(AssertionError), performance_monitor(queries=1, rows=2) as result:
             list(Customer.objects.all())
         self.assertEqual(result.failures, ["One query returned 3 rows, over the limit of 2."])
+        with self.assertRaises(AssertionError), performance_monitor(rows=0) as result:
+            list(Customer.objects.all()[:1])
+        self.assertEqual(result.failures, ["One query returned 1 row, over the limit of 0."])
 
     def test_round_trip_cost_is_arithmetic_and_absent_without_a_distance(self):
         with performance_monitor() as result:

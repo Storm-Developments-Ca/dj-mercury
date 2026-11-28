@@ -27,6 +27,11 @@ class Duplicate:
     sites: tuple[Site, ...]
     count: int
 
+    @property
+    def where(self) -> str:
+        """The lines it was sent from, for a sentence."""
+        return ", ".join(str(site) for site in self.sites) or "an unknown line"
+
 
 def repeated_queries(trips: list[RoundTrip], options: Options) -> list[Repeated]:
     """Same shape, same line: a loop. Three different lines are three decisions."""
@@ -59,13 +64,19 @@ def failures(
     """Why the block fails, one sentence each. Stopwatch time is never here."""
     found = [f"A query repeated {r.count} times from {r.site}." for r in repeated]
     if options.duplicates:
-        found += [f"The same query with the same values ran {d.count} times." for d in duplicates]
+        found += [
+            f"The same query with the same values ran {d.count} times, from {d.where}." for d in duplicates
+        ]
     if options.queries is not None and len(trips) > options.queries:
-        found.append(f"{len(trips)} round trips, over the limit of {options.queries}.")
+        found.append(f"{_count(len(trips), 'round trip')}, over the limit of {options.queries}.")
     most = max((trip.rows for trip in trips), default=0)
     if options.rows is not None and most > options.rows:
-        found.append(f"One query returned {most} rows, over the limit of {options.rows}.")
+        found.append(f"One query returned {_count(most, 'row')}, over the limit of {options.rows}.")
     limit = options.round_trip_cost_ms
     if limit is not None and cost_ms is not None and cost_ms > limit:
         found.append(f"Round-trip cost of {cost_ms:g} ms, over the limit of {limit:g} ms.")
     return found
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"

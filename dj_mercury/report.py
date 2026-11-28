@@ -32,8 +32,10 @@ def text(result: Result) -> str:
     for repeat in result.repeated:
         lines += [f"  repeated query   {repeat.count} times from {repeat.site}", _indented(repeat.shape)]
     for duplicate in result.duplicates:
-        sites = ", ".join(str(site) for site in duplicate.sites) or "an unknown line"
-        lines += [f"  exact duplicate  {duplicate.count} times from {sites}", _indented(duplicate.shape)]
+        lines += [
+            f"  exact duplicate  {duplicate.count} times from {duplicate.where}",
+            _indented(duplicate.shape),
+        ]
     return "\n".join(lines + [f"  fails: {failure}" for failure in result.failures])
 
 

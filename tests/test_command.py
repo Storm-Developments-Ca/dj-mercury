@@ -75,7 +75,7 @@ class CommandTests(SimpleTestCase):
         self.assertEqual(run.returncode, 1)
         text = self.report.read_text()
         self.assertIn("4 monitored blocks: 3 passed, 1 failed.", text)
-        self.assertIn("- 1 round trips, over the limit of 0.", text)
+        self.assertIn("- 1 round trip, over the limit of 0.", text)
         self.assertIn("## FAILED `shop/tests/test_shop.py:", text)
 
     def test_djangos_own_options_still_work(self):
