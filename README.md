@@ -128,24 +128,47 @@ same report.
 
 ## Hunt through the tests you already have
 
+A project that has never counted its queries does not know where to start. A
+hunt answers that from the tests you already have, with nothing new to write.
+
 ```text
 python manage.py mercury --hunt
 python manage.py mercury --hunt orders --output hunt.md
 ```
 
-A project that has never counted its queries does not know where to start. A
-hunt runs every test, not only the performance tests, and watches each page a
+A hunt runs every test, not only the performance tests, and watches each page a
 test loads through Django's test client. It fails nothing. When the run ends it
-writes `mercury-hunt.md`: every repeated query and exact duplicate those pages
-made, the most seen first, each with the line that sent it and the page it was
-worst on.
+writes `mercury-hunt.md`, one entry per finding:
 
-Test data is small, so a hunt notes a query sent twice from one line, where a
-monitored block waits for three. Expect some findings that are not loops.
+````markdown
+## repeated query, 4 times from `accounts/gates.py:47`
 
-Fix the worst, then wrap that page's test in `performance_monitor` so it stays
-fixed. A hunt works under `--parallel`. It sees pages loaded with `self.client`,
-not code a test calls directly, and not the async client.
+- seen on 995 page loads, worst on `GET /dashboard/`
+
+```sql
+SELECT ? AS "a" FROM "auth_group" WHERE "auth_group"."name" = ? LIMIT ?
+```
+````
+
+Read an entry as: this line sent this query 4 times while one page loaded, and
+995 page loads met it. Entries are ordered by page loads, so the query every
+page pays for comes before the one bad page.
+
+Then fix the first entry, wrap that page's test in `performance_monitor` so it
+stays fixed, and hunt again.
+
+What to expect:
+
+- **Some findings are not loops.** Test data is small, so a hunt notes a query
+  sent twice from one line, where a monitored block waits for three.
+- **One line can appear twice**, once as a repeated query and once as an exact
+  duplicate.
+- **It sees only pages loaded with `self.client`.** Code a test calls directly
+  and the async client are not watched, and a test that errors before it loads
+  a page adds nothing.
+- **It is a full test run.** It takes as long as your suite and works under
+  `--parallel`. Run one at a time: two runs on the same test database spoil
+  each other.
 
 ## What it does not do
 
