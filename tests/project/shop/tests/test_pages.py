@@ -17,7 +17,8 @@ class PageTests(TestCase):
         self.assertEqual(self.client.get("/items/").status_code, 200)
 
     def test_pair(self):
-        self.assertEqual(self.client.get("/pair/").status_code, 200)
+        for _ in range(3):
+            self.assertEqual(self.client.get("/pair/").status_code, 200)
 
     def test_about(self):
         self.assertEqual(self.client.get("/about/").content, b"4")

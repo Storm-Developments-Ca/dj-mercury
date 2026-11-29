@@ -82,8 +82,9 @@ def finish(output: str) -> str:
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for note in found:
         groups[note["kind"], note["where"], note["shape"]].append(note)
+    # The page everyone loads outranks the one bad page: page loads first, then the count.
     ranked = sorted(
-        groups.items(), key=lambda item: (-max(n["count"] for n in item[1]), -len(item[1]), item[0])
+        groups.items(), key=lambda item: (-len(item[1]), -max(n["count"] for n in item[1]), item[0])
     )
     Path(output).write_text(_markdown(ranked))
     return count(len(ranked), "finding")
@@ -93,7 +94,7 @@ def _markdown(ranked: list[tuple[tuple[str, str, str], list[dict[str, Any]]]]) -
     lines = [
         "# Mercury hunt",
         "",
-        f"{count(len(ranked), 'finding')} in the pages the tests loaded. Worst first. None failed a test.",
+        f"{count(len(ranked), 'finding')} in the pages the tests loaded. Most seen first. None failed.",
     ]
     for (kind, where, shape), seen in ranked:
         worst = max(seen, key=lambda note: note["count"])

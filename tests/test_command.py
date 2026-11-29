@@ -145,9 +145,13 @@ class HuntTests(SimpleTestCase):
         once, again = (f"shop/views.py:{self.line(mark)}" for mark in ("# asked once", "# and again"))
         duplicate = f"## exact duplicate, 2 times from `{once}, {again}`"
         self.assertIn(f"{duplicate}\n\n- seen on 1 page load, worst on `GET /about/`", text)
-        self.assertLess(text.index("## repeated query"), text.index(duplicate), "worst first")
         # A hunt notes a loop over two rows: test data is small.
-        self.assertIn(f"## repeated query, 2 times from `shop/views.py:{self.line('# two rows')}`", text)
+        pair = f"## repeated query, 2 times from `shop/views.py:{self.line('# two rows')}`"
+        self.assertIn(f"{pair}\n\n- seen on 3 page loads", text)
+        loop = f"## repeated query, 5 times from `shop/views.py:{self.loop}`"
+        # Three loads of a small loop outrank two loads of a big one, and one load comes last.
+        self.assertLess(text.index(pair), text.index(loop))
+        self.assertLess(text.index(loop), text.index(duplicate))
         self.assertEqual(list(self.report.parent.iterdir()), [self.report])
 
     def test_it_runs_every_test_fails_none_and_reports_the_loop(self):

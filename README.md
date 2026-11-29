@@ -137,7 +137,8 @@ A project that has never counted its queries does not know where to start. A
 hunt runs every test, not only the performance tests, and watches each page a
 test loads through Django's test client. It fails nothing. When the run ends it
 writes `mercury-hunt.md`: every repeated query and exact duplicate those pages
-made, worst first, each with the line that sent it and the page it was worst on.
+made, the most seen first, each with the line that sent it and the page it was
+worst on.
 
 Test data is small, so a hunt notes a query sent twice from one line, where a
 monitored block waits for three. Expect some findings that are not loops.
