@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dj-mercury"
-version = "0.1.0"
+version = "0.2.0"
 description = "Counts what a Django test costs in trips to the database, and fails it when that cost is a bug."
 readme = "README.md"
 license = "MPL-2.0"
