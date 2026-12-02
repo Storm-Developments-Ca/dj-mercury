@@ -7,7 +7,7 @@ name = "dj-mercury"
 version = "0.1.0"
 description = "Counts what a Django test costs in trips to the database, and fails it when that cost is a bug."
 readme = "README.md"
-license = "AGPL-3.0-only"
+license = "MPL-2.0"
 requires-python = ">=3.12"
 dependencies = ["django>=5.2"]
 keywords = ["django", "testing", "performance", "queries", "n+1"]
