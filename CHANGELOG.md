@@ -5,6 +5,17 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Changed
+
+- The licence is now MPL-2.0. It was AGPL-3.0. Version 0.1.0 stays under the
+  AGPL-3.0 it was published with.
+
+Nothing about how Mercury counts or reports has changed.
+
+## [0.1.0] - 2026-11-28
+
 ### Added
 
 - `performance_monitor()`: counts the round trips of a `with` block and fails it
